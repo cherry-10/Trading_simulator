@@ -54,6 +54,8 @@ The chart, Buy and Sell fit on one screen. Stocks, orders, days and chart settin
 
 ![Trade, an open trade, Learn and a Dhan lesson on a phone](docs/phone.png)
 
+Once the app is online, you can install it. On Android, open it in Chrome and choose **Install app** or **Add to Home screen** from the menu. On iPhone, open it in Safari, tap Share, then **Add to Home Screen**.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22 or newer.
