@@ -91,6 +91,14 @@ export const PutWalk = () => <Walk steps={[
   { title: 'Buy 25,300 PE', tap: 0, lines: [['1 lot', '65 units'], ['Cost', '₹8,060'], ['Buy', undefined, 'buy']], say: 'You buy whole lots. Here 65 units at ₹124 cost ₹8,060.' },
   { title: 'Positions', tap: 1, lines: [['25,300 PE', '+₹650'], ['Exit', undefined, 'sell']], say: 'To get out, sell the same put. That is an exit, not a new "sell put" trade.' },
 ]} />;
+export const Flash = () => <Walk steps={[
+  { title: 'Orders', tap: 1, lines: [['Today'], ['Flash'], ['Forever']], say: 'Go to Home, then Orders, and tap Flash.' },
+  { title: 'Flash Trade', tap: 0, lines: [['NIFTY 50', '25,280'], ['Buy Call  ▲ Up', undefined, 'buy'], ['Buy Put  ▼ Down', undefined, 'sell']], say: 'Pick what to trade, such as Nifty 50.' },
+  { title: 'Flash Trade', tap: 1, lines: [['NIFTY 50', '25,280'], ['Buy Call  ▲ Up', undefined, 'buy'], ['Buy Put  ▼ Down', undefined, 'sell']], say: 'Choose Call if you expect a rise, or Put if you expect a fall.' },
+  { title: 'Choose a contract', tap: 0, lines: [['ATM', 'Near price'], ['Highest OI', 'Most open'], ['Most traded', 'Busiest'], ['25,300 CE', '₹120']], say: 'Dhan lists up to 7 options in each group. ATM means the strike closest to the price now.' },
+  { title: 'Buy 25,300 CE', tap: 1, lines: [['1 lot', '65 units'], ['You pay', '₹7,800'], ['Buy', undefined, 'buy']], say: 'Check the total before you buy. It is the option price times 65, not the option price alone.' },
+  { title: 'Positions', tap: 1, lines: [['25,300 CE', '+₹650'], ['Exit', undefined, 'sell']], say: 'To get out, open Positions and tap Exit on this same option.' },
+]} />;
 export const Costs = () => (
   <Pic label="Dhan brokerage and closing times" h={330}>
     {([['Delivery shares', '₹0 brokerage', 'No forced exit'], ['Intraday shares', '0.03% or ₹20, whichever is lower', 'Closed at 3:20 pm'], ['Options', '₹20 for each order', 'Intraday closed at 3:25 pm']] as const).map(([h, a, b], i) => (

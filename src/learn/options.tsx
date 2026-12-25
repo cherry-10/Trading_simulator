@@ -68,3 +68,28 @@ export function LotCost() {
     </VStack>
   );
 }
+
+const MOVES = { up: ['Nifty rises 100 points', 1], flat: ['Nifty stays still', 0], down: ['Nifty falls 100 points', -1] } as const;
+/** The two quick buttons in trading apps, and which one gains from each move. */
+export function UpDown() {
+  const [m, setM] = useState<keyof typeof MOVES>('up');
+  const [text, dir] = MOVES[m], call = (dir * 50 - 10) * LOT, put = (-dir * 50 - 10) * LOT;
+  const path = { up: 'M30 118L100 96L160 104L240 66L310 76L450 22', flat: 'M30 70L100 60L160 78L240 64L310 76L450 70', down: 'M30 22L100 44L160 36L240 74L310 64L450 118' }[m];
+  return (
+    <VStack gap={4}>
+      <SegmentedControl label="What Nifty does" layout="fill" value={m} onChange={v => setM(v as keyof typeof MOVES)}>
+        <SegmentedControlItem value="up" label="Goes up" /><SegmentedControlItem value="flat" label="Stays" /><SegmentedControlItem value="down" label="Goes down" />
+      </SegmentedControl>
+      <Pic label={`${text}. Buy Call result about ${rs(call, 0)}, Buy Put result about ${rs(put, 0)}`} h={290}>
+        <L d={path} c={dir > 0 ? C.up : dir < 0 ? C.down : C.mute} w={4} />
+        {([['Buy Call', 'Up', C.up, call, 'M0 8L8 -4L16 8Z'], ['Buy Put', 'Down', C.down, put, 'M0 -4L8 8L16 -4Z']] as const).map(([n, d, c, r, tri], i) => (
+          <g key={n} transform={`translate(${14 + i * 236} 146)`}>
+            <rect width="216" height="58" rx="10" style={{ fill: c }} /><T x={96} y={36} a="middle" s={19} b c="var(--color-background-card)">{n} {d}</T>
+            <path d={tri} transform="translate(180 28)" style={{ fill: 'var(--color-background-card)' }} />
+            <T x={108} y={98} a="middle" s={24} b c={r > 0 ? C.up : C.down}>{signed(r, 0)}</T><T x={108} y={126} a="middle" c={C.mute}>{r > 0 ? 'This one gains' : 'This one loses'}</T>
+          </g>))}
+      </Pic>
+      <Text type="supporting" color="secondary">Rough example for 1 Nifty lot (65 units) within one day, before charges.</Text>
+    </VStack>
+  );
+}

@@ -88,6 +88,15 @@ export const MODULES: Module[] = [
       ['What it skips', 'It does not close Delivery or MTF positions, and it lasts only for that day.'],
       ['The real result can differ', 'Market orders can fill a little past your limit when prices move fast.'],
       ['Kill Switch', 'It blocks new orders so you can walk away. Find it in your profile, under Trader\'s Controls.']] },
+    { slug: 'dhan-up-down', title: 'Buy Call Up, Buy Put Down', visual: <O.UpDown />, points: [
+      ['Buy Call, Up', 'Tap this only if you think the price will rise soon.'],
+      ['Buy Put, Down', 'Tap this only if you think the price will fall soon. You are still buying, so you pay first.'],
+      ['If the price stays still', 'Both lose a little, because options lose value with time.'],
+      ['They do not cancel each other', 'If you hold a call, tapping Buy Put does not close it. It opens a second trade. Use Exit instead.']] },
+    { slug: 'dhan-flash', title: 'Flash Trade, step by step', visual: <A.Flash />, points: [
+      ['What it does', 'You say up or down, and Dhan shows matching options so you do not have to search.'],
+      ['It does not predict', 'Dhan picks the option. The direction is your guess, and it can be wrong.'],
+      ['Fast is risky', 'One tap can spend thousands of rupees. Check lots and total first, and set a stop loss.']] },
     { slug: 'dhan-put', title: 'Buy a put on Dhan', visual: <A.PutWalk />, points: [
       ['Read the options section first', 'You can lose the full amount you pay, often within hours.'],
       ['A separate permission', 'Futures and options must be switched on in your account, and Dhan can ask for income proof.'],
