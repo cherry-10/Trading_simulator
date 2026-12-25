@@ -1,14 +1,60 @@
 # Nifty Practice
 
-Learn how the Indian stock market works and practise intraday trading on real Nifty 50 prices with dummy money.
+Learn how the Indian stock market works, and practise intraday trading on real Nifty 50 prices with ₹2,000 of dummy money.
 
-- **Trade:** replay past trading days candle by candle, with the five days before them on the chart, or follow the live market. Candles of 1, 5, 10 and 15 minutes. Each finished day is added automatically. Ten chart types, stop loss, target, short selling and estimated charges.
-- **Learn:** 79 short lesson pages with pictures, calculators and quizzes, including a walk through the Dhan app and an introduction to options.
-- **Journal:** win rate, average win and loss, charges and drawdown.
+![A practice trade being replayed candle by candle, with entry, stop loss and target lines](docs/replay.gif)
 
-You start with ₹2,000 of dummy money. Everything is saved in your browser only.
+*A past market day replayed candle by candle, with an open practice trade.*
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Learn<br/>79 short pages] --> B[Pick a past day]
+  B --> C[Buy or sell short<br/>with dummy money]
+  C --> D[Set stop loss<br/>and target]
+  D --> E[Play the candles]
+  E --> F[Check your journal]
+  F --> A
+```
+
+## Trade
+
+- Replay any of the last 5 finished days, or go back further. Each finished day is added automatically.
+- See the 5 days before it on the same chart.
+- Use candles of 1, 5, 10 or 15 minutes, and ten chart types.
+- Follow the live market during trading hours. Prices can be delayed.
+- See estimated charges before and after every trade.
+
+![Dark mode, showing the last five days of NIFTYBEES on one chart](docs/dark.png)
+
+*The last 5 days on one chart, in dark mode.*
+
+## Learn
+
+There are 11 sections. Every page has a picture or something to try.
+
+![The Learn home page with 11 sections](docs/learn.png)
+
+| Are candles linked? | 1, 5, 10 and 15 minutes |
+| :---: | :---: |
+| ![Real results showing the next candle is green about half the time](docs/do-candles-depend.png) | ![Small candles joining into bigger ones](docs/timeframes.png) |
+| **Auto exit in the Dhan app** | **Buying a put** |
+| ![Step-by-step drawing of a Super Order](docs/dhan-auto-exit.png) | ![Profit and loss line for a put option](docs/buy-put.png) |
+
+## Journal
+
+See your win rate, average win and loss, charges, and biggest drop. These five sample trades all lost money, and charges were most of the loss.
+
+![Journal with five sample practice trades](docs/journal.png)
+
+## On your phone
+
+![Trade, candle lesson and Dhan lesson on a phone](docs/phone.png)
 
 ## Run it
+
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```
 npm install
@@ -17,19 +63,26 @@ npm test        # trading rules and chart shapes
 npm run build
 ```
 
-## Deploy
-
-Import the repository in Vercel. It needs no settings or keys.
+To put it online, import this repository in [Vercel](https://vercel.com/new). It needs no settings or keys.
 
 ## Where things are
 
-| Path | What it holds |
-| --- | --- |
-| `api/` | Vercel functions that fetch prices from Yahoo Finance |
-| `src/lib/` | Trading rules, chart shapes, practice accounts |
-| `src/learn/` | Lessons, pictures and interactive demos |
-| `src/theme.ts` | Astryx theme. Run `npx astryx theme build src/theme.ts` after a change |
+```mermaid
+flowchart LR
+  Y[Yahoo Finance] --> P["api/<br/>fetches prices"]
+  P --> S["src/lib/<br/>trading rules and accounts"]
+  S --> T["src/pages/<br/>Trade, Learn, Journal"]
+  L["src/learn/<br/>lessons and pictures"] --> T
+  S --> B[(Your browser<br/>saves your trades)]
+```
 
-The "Traders' rules" lessons cover ideas from *Trading Rules* by DigitalGigz, explained in our own words. This project is not connected to Dhan.
+The colors and fonts are in `src/theme.ts`. After changing it, run `npx astryx theme build src/theme.ts`.
 
-Prices come from an unofficial Yahoo Finance feed and can be delayed. This is for learning only and is not investment advice. The interface uses [Astryx](https://github.com/meta/astryx), and charts use [TradingView Lightweight Charts](https://www.tradingview.com/).
+## Good to know
+
+- This is for learning only and is not investment advice. Most intraday traders lose money.
+- Prices come from an unofficial Yahoo Finance feed and can be delayed or wrong.
+- Your trades are saved only in your browser.
+- This project is not connected to Dhan. The Dhan pages use simplified drawings, not real screenshots.
+- The "Traders' rules" lessons cover ideas from *Trading Rules* by DigitalGigz, explained in our own words.
+- Built with [Astryx](https://github.com/meta/astryx) and [TradingView Lightweight Charts](https://www.tradingview.com/).
