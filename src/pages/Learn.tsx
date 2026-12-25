@@ -11,11 +11,11 @@ import { Button } from '@astryxdesign/core/Button';
 import { Icon } from '@astryxdesign/core/Icon';
 import { ProgressBar } from '@astryxdesign/core/ProgressBar';
 import { useMediaQuery } from '@astryxdesign/core/hooks';
-import { BuildingLibraryIcon, ArrowsRightLeftIcon, ChartBarIcon, EyeIcon, BanknotesIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { BuildingLibraryIcon, ArrowsRightLeftIcon, ChartBarIcon, EyeIcon, BanknotesIcon, ShieldCheckIcon, ClockIcon, BuildingOffice2Icon, ScaleIcon, DevicePhoneMobileIcon, TicketIcon } from '@heroicons/react/24/outline';
 import { LESSONS, MODULES } from '../learn/lessons';
 
 export interface Progress { done: string[]; markDone: (slug: string) => void }
-const ICONS = [BuildingLibraryIcon, ArrowsRightLeftIcon, ChartBarIcon, EyeIcon, BanknotesIcon, ShieldCheckIcon];
+const ICONS = [BuildingLibraryIcon, ArrowsRightLeftIcon, DevicePhoneMobileIcon, ChartBarIcon, ClockIcon, EyeIcon, BanknotesIcon, BuildingOffice2Icon, TicketIcon, ScaleIcon, ShieldCheckIcon];
 
 export function LearnHome() {
   const { done } = useOutletContext<Progress>();

@@ -77,3 +77,12 @@ export function riskPlan(bars, price, side, cash, lev) {
   const qty = Math.max(1, Math.min(Math.floor(cash * 0.01 / gap), Math.floor(cash * lev / price)));
   return { qty, stop: r(price - dir * gap), target: r(price + dir * gap * 2) };
 }
+
+// The newest day that is fully finished. A day counts as finished at 3:45 pm.
+export const DAY_DONE = 15 * 60 + 45;
+export const lastFinishedDay = now => istDay(now) - (istMins(now) >= DAY_DONE ? 0 : 1);
+// Days that can be replayed, newest first. Each keeps `before` earlier days on the chart.
+export function replayDays(bars, now, before = 5) {
+  const max = lastFinishedDay(now);
+  return [...new Set(bars.map(b => istDay(b[0])))].slice(before).filter(d => d <= max).reverse();
+}

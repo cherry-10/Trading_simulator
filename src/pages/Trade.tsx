@@ -18,6 +18,7 @@ import { PlayIcon, PauseIcon, ForwardIcon, ArrowPathRoundedSquareIcon } from '@h
 import { useSession, symbols } from '../lib/session';
 import { CHART_TYPES, type ChartType } from '../lib/chartTypes';
 import { rs, upDown, when } from '../lib/format';
+import { istDay } from '../lib/engine.js';
 import { PriceChart, INDICATORS, type Level } from '../components/PriceChart';
 import { OrderPanel } from '../components/OrderPanel';
 
@@ -59,6 +60,10 @@ function ChartArea({ isNarrow }: { isNarrow: boolean }) {
   const s = useSession();
   const [type, setType] = useState<ChartType>('candles');
   const [ind, setInd] = useState<string[]>(['ema9', 'ema21']);
+  const [zoom, setZoom] = useState('near');
+  // Zooming out shows the five earlier days plus the current one.
+  const wide = (() => { const seen = new Set<number>(); let i = s.bars.length; while (i > 0) { seen.add(istDay(s.bars[i - 1][0])); if (seen.size > 6) break; i--; } return s.bars.length - i; })();
+  const recent = s.days.slice(0, 5);
   const last = s.bars.at(-1), p = s.account.pos, replay = s.mode === 'replay';
   const levels: Level[] = p && p.symbol === s.sym.s ? [
     { price: p.entry, title: 'Entry', tone: 'accent' },
@@ -84,8 +89,13 @@ function ChartArea({ isNarrow }: { isNarrow: boolean }) {
       )}
       <HStack gap={2} vAlign="center" wrap="wrap">
         <SegmentedControl size="sm" label="Candle size" value={s.interval} onChange={v => s.setInterval(v)}>
-          {[['1m', '1m'], ['5m', '5m'], ['15m', '15m'], ...(replay ? [] : [['1d', '1D']])].map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
+          {[['1m', '1m'], ['5m', '5m'], ['10m', '10m'], ['15m', '15m'], ...(replay ? [] : [['1d', '1D']])].map(([v, l]) => <SegmentedControlItem key={v} value={v} label={l} />)}
         </SegmentedControl>
+        {s.interval !== '1d' && (
+          <SegmentedControl size="sm" label="Zoom" value={zoom} onChange={setZoom}>
+            <SegmentedControlItem value="near" label="Close up" /><SegmentedControlItem value="days" label="Last 5 days" />
+          </SegmentedControl>
+        )}
         <Selector size="sm" label="Chart type" isLabelHidden width={170} value={type} onChange={v => v && setType(v as ChartType)} options={CHART_TYPES} />
         {INDICATORS.map(i => (
           <ToggleButton key={i.value} size="sm" label={i.label} isPressed={ind.includes(i.value)} isDisabled={type === 'linebreak'}
@@ -102,8 +112,16 @@ function ChartArea({ isNarrow }: { isNarrow: boolean }) {
       <StackItem size="fill" style={{ minHeight: isNarrow ? 360 : 0, height: isNarrow ? 360 : undefined, position: 'relative' }}>
         {s.error
           ? <EmptyState title="Prices didn't load" description={s.error} actions={<Button label="Try again" onClick={() => s.load()} />} />
-          : <PriceChart bars={s.bars} type={type} indicators={ind} levels={levels} fitKey={s.fitKey} show={isNarrow ? 45 : 90} daily={s.interval === '1d'} hasVolume={!s.sym.index} label={`${s.sym.t} price chart`} />}
+          : <PriceChart bars={s.bars} type={type} indicators={ind} levels={levels} fitKey={s.fitKey} show={zoom === 'days' && s.interval !== '1d' ? wide : isNarrow ? 45 : 90} daily={s.interval === '1d'} hasVolume={!s.sym.index} label={`${s.sym.t} price chart`} />}
       </StackItem>
+      {replay && recent.length > 0 && (
+        <HStack gap={2} vAlign="center" wrap="wrap">
+          <Text type="supporting" color="secondary">Past days</Text>
+          <SegmentedControl size="sm" label="Past days" value={String(s.day)} onChange={v => s.setDay(+v)}>
+            {recent.map(d => <SegmentedControlItem key={d} value={String(d)} label={when(d * 86400, isNarrow ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short' })} />)}
+          </SegmentedControl>
+        </HStack>
+      )}
       {replay && (
         <HStack gap={2} vAlign="center" wrap="wrap">
           <Button variant="primary" label={s.playing ? 'Pause' : 'Play'} icon={<Icon icon={s.playing ? PauseIcon : PlayIcon} size="sm" color="inherit" />}

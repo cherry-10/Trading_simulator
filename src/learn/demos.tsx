@@ -110,6 +110,12 @@ export const PATTERNS: { id: string; name: string; ks: K[]; means: string; act: 
   { id: 'doji', name: 'Doji', ks: [[25, 50, 20, 46], [46, 72, 42, 66], [66, 88, 44, 67]], means: 'Open and close are nearly equal, so nobody won.', act: 'Wait. It is not a signal by itself.' },
   { id: 'strong', name: 'Strong candle', ks: [[30, 40, 24, 36], [36, 44, 30, 40], [40, 92, 39, 90]], means: 'A long body with tiny wicks. One side is in full control.', act: "Don't chase it. Your stop loss would be far away." },
   { id: 'inside', name: 'Inside candle', ks: [[30, 50, 26, 46], [44, 88, 36, 80], [66, 74, 54, 60]], means: 'The whole candle fits inside the one before. The market is resting.', act: 'Watch which side it breaks out of.' },
+  { id: 'piercing', name: 'Piercing line', ks: [[90, 94, 66, 70], [70, 74, 34, 38], [30, 64, 26, 60]], means: 'It opens below the red candle but closes above its middle.', act: 'Stronger near a support level.' },
+  { id: 'soldiers', name: 'Three white soldiers', ks: [[14, 38, 10, 34], [28, 62, 26, 58], [50, 88, 48, 84]], means: 'Three solid green candles, each closing higher than the last.', act: 'Good strength, but wait for a dip instead of chasing.' },
+  { id: 'inverted', name: 'Inverted hammer', ks: [[86, 90, 62, 66], [66, 70, 38, 42], [30, 74, 27, 38]], means: 'After a fall, buyers tried to push up and nearly held on.', act: 'Weak alone. The next candle must close higher.' },
+  { id: 'cloud', name: 'Dark cloud cover', ks: [[10, 34, 6, 30], [30, 66, 26, 62], [70, 74, 36, 40]], means: 'It opens above the green candle but closes below its middle.', act: 'Stronger near a resistance level.' },
+  { id: 'crows', name: 'Three black crows', ks: [[86, 90, 62, 66], [72, 74, 38, 42], [50, 52, 12, 16]], means: 'Three solid red candles, each closing lower than the last.', act: "Don't try to catch the bottom." },
+  { id: 'hanging', name: 'Hanging man', ks: [[20, 44, 16, 40], [40, 66, 36, 62], [76, 80, 36, 70]], means: 'It looks like a hammer, but appears after a rise. Sellers are showing up.', act: 'Only matters if the next candle closes lower.' },
 ];
 const PatternPic = ({ ks, name }: { ks: K[]; name: string }) => <Pic label={`${name} candles`} w={200} h={170}><Candles ks={ks} x0={50} gap={50} w={28} top={10} h={150} /></Pic>;
 export const PatternSet = ({ ids }: { ids: string[] }) => (

@@ -2,7 +2,7 @@
 // so a replay keeps its place while you visit a lesson.
 import { useSyncExternalStore } from 'react';
 import { SYMBOLS } from './symbols.js';
-import { istDay, istMins, SQUARE_OFF, settle, checkExit, orderError } from './engine.js';
+import { istDay, istMins, SQUARE_OFF, settle, checkExit, orderError, replayDays } from './engine.js';
 import { rs, signed, when } from './format';
 import type { Bar } from './chartTypes';
 
@@ -54,6 +54,7 @@ class Session {
   private version = 0;
   private subs = new Set<() => void>();
   private started = false;
+  private refreshed = 0;
   private cancelled = false;
 
   constructor() {
@@ -80,7 +81,8 @@ class Session {
       if (this.mode === 'live') this.pollLive(this.req).catch(e => { this.status = e.message; this.emit(); });
       this.checkLivePosition().catch(() => {});
     }, 15000);
-    setInterval(() => { if (!document.hidden) this.loadQuotes(); }, 60000);
+    setInterval(() => { if (!document.hidden) { this.loadQuotes(); this.refresh(); } }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.refresh(); });
   }
 
   get account() { return this.accounts[this.mode]; }
@@ -122,15 +124,33 @@ class Session {
     this.price = 0; this.bars = []; this.all = []; this.dayEnd = 0; this.error = ''; this.status = 'Loading prices…'; this.emit();
     try {
       if (this.mode === 'live') return await this.pollLive(id, true);
-      const d = await getData(this.sym.s, this.interval, this.interval === '1m' ? '5d' : '60d');
+      const d = await this.history();
       if (id !== this.req) return;
       this.all = d.bars;
-      const today = istDay(Date.now() / 1000);
-      // The first day has no earlier candles for context, so skip it.
-      this.days = [...new Set(d.bars.map(b => istDay(b[0])))].slice(1).filter(x => x < today).reverse();
-      if (!this.days.includes(this.day)) this.day = this.days[Math.floor(Math.random() * this.days.length)];
+      this.days = replayDays(d.bars, Date.now() / 1000);
+      if (!this.days.length) throw Error('No finished days to replay yet.');
+      if (!this.days.includes(this.day)) this.day = this.days[0];
       this.startDay();
     } catch (e) { if (id === this.req) { this.error = this.status = (e as Error).message; this.emit(); } }
+  }
+
+  private history() { this.refreshed = Date.now(); return getData(this.sym.s, this.interval, this.interval === '1m' ? '28d' : '60d'); }
+
+  /** Picks up newly finished days without losing your place in a replay. */
+  private async refresh() {
+    if (this.mode !== 'replay' || !this.dayEnd || Date.now() - this.refreshed < 10 * 60000) return;
+    const id = this.req;
+    try {
+      const d = await this.history(), days = replayDays(d.bars, Date.now() / 1000) as number[];
+      if (id !== this.req || !days.length) return;
+      const now = this.all[this.idx - 1][0], at = d.bars.findIndex(b => b[0] === now);
+      if (at < 0 || !days.includes(this.day)) return; // the open day aged out: keep the old data until it is changed
+      const isNew = days[0] > this.days[0];
+      this.all = d.bars; this.days = days; this.idx = at + 1;
+      let end = at; while (end < d.bars.length && istDay(d.bars[end][0]) === this.day) end++;
+      this.dayEnd = end; this.emit();
+      if (isNew) this.notify(`${when(days[0] * 86400, { weekday: 'long', day: 'numeric', month: 'long' })} is finished and ready to replay.`);
+    } catch { /* try again in a few minutes */ }
   }
 
   private startDay() {
@@ -140,7 +160,10 @@ class Session {
     this.dayEnd = end; this.idx = first + 1; this.fitKey++; this.reveal();
   }
   private reveal() {
-    this.bars = this.all.slice(Math.max(0, this.idx - 900), this.idx); this.price = this.bars.at(-1)![4];
+    // Show the five trading days before this one, then the day so far.
+    const shown = new Set<number>(); let from = this.idx;
+    while (from > 0) { shown.add(istDay(this.all[from - 1][0])); if (shown.size > 6) break; from--; }
+    this.bars = this.all.slice(from, this.idx); this.price = this.bars.at(-1)![4];
     this.status = this.dayDone ? 'Day finished' : when(this.bars.at(-1)![0], { hour: 'numeric', minute: '2-digit' });
     this.emit();
   }
@@ -157,7 +180,7 @@ class Session {
   pause() { clearInterval(this.timer); if (this.playing) { this.playing = false; this.emit(); } }
 
   private async pollLive(id: number, fit = false) {
-    const range = ({ '1m': '5d', '5m': '5d', '15m': '1mo', '1d': '1y' } as Record<string, string>)[this.interval];
+    const range = ({ '1m': '7d', '5m': '1mo', '10m': '1mo', '15m': '1mo', '1d': '1y' } as Record<string, string>)[this.interval];
     const d = await getData(this.sym.s, this.interval, range);
     if (id !== this.req || this.mode !== 'live') return;
     this.bars = d.bars; this.price = d.price; this.liveTime = d.time;

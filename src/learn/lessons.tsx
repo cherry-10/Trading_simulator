@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 import * as P from './pictures';
 import * as D from './demos';
+import * as M from './morePictures';
+import * as N from './candleDemos';
+import * as A from './dhan';
+import * as O from './options';
 
 export interface Lesson { slug: string; title: string; visual: ReactNode; points: [string, string][]; wide?: boolean; tryIt?: boolean }
 export interface Module { id: string; title: string; about: string; lessons: Lesson[] }
@@ -50,6 +54,49 @@ export const MODULES: Module[] = [
       ['Delivery', 'You own the shares and can wait out a bad week.'],
       ['Which is easier?', 'Delivery is kinder to beginners. Practise intraday here before using real money.']] },
   ] },
+  { id: 'dhan', title: 'Using the Dhan app', about: 'Buy, sell, exit and set automatic exits', lessons: [
+    { slug: 'dhan-start', title: 'Add money and find a share', visual: <A.Start />, points: [
+      ['Add only what you will use', 'Keep the rest in your bank, so you are not tempted to use it.'],
+      ['Same name, two exchanges', 'Most shares are on both NSE and BSE. The price is nearly the same.'],
+      ['Stay safe', 'Install Dhan only from the Play Store or App Store. Dhan staff never need your PIN or OTP.']] },
+    { slug: 'dhan-buy', title: 'Buy a share on Dhan', visual: <A.Buy />, points: [
+      ['Buying is entering the market', 'Once your order trades, you have an open trade.'],
+      ['Intraday or Delivery', 'This is the most common beginner mistake. Intraday closes the same day, even at a loss.'],
+      ['First time', 'Buy 1 unit with a limit order, just to learn the screens.']] },
+    { slug: 'dhan-orders', title: 'Check your order', visual: <A.Check />, points: [
+      ['Pending', 'Your limit price has not been reached yet.'],
+      ['Traded', 'You are in. Set your stop loss now if you have not already.'],
+      ['Rejected', 'Open the order to read the reason. Too little money is a common one.']] },
+    { slug: 'dhan-exit', title: 'Exit a trade on Dhan', visual: <A.Exit />, points: [
+      ['Exit means do the opposite', 'If you bought, you sell. If you sold short, you buy back.'],
+      ['Leave time', 'Dhan closes intraday shares at 3:20 pm. Exit yourself before that.'],
+      ['Check for zero', 'A leftover order can open a new trade by mistake.']] },
+    { slug: 'dhan-sell', title: 'Sell shares you own', visual: <A.SellHolding />, points: [
+      ['Portfolio, not Positions', 'Shares kept for more than a day are listed in your portfolio.'],
+      ['Selling needs approval', 'It protects your shares from being moved without you.'],
+      ['When you get the money', 'Shares settle one working day after the sale, so withdrawal is not instant.']] },
+    { slug: 'dhan-auto-exit', title: 'Auto exit: Super Order', visual: <A.Super />, tryIt: true, points: [
+      ['Three orders in one', 'Entry, target and stop loss go in together, so you are protected from the start.'],
+      ['How long it lasts', 'Intraday exits last for the day. Delivery exits can stay active for up to 365 days.'],
+      ['Not a guarantee', 'Dhan says triggers and fills are not guaranteed. In a sudden move you may get a worse price.']] },
+    { slug: 'dhan-forever', title: 'Auto exit for days: Forever Order', visual: <A.Forever />, points: [
+      ['For shares you keep', 'It waits for your price for days or weeks, without you watching.'],
+      ['Buy lower too', 'Use a Single order to buy only if the price drops to your level.'],
+      ['Review it', 'Check old Forever orders now and then, so none trade by surprise.']] },
+    { slug: 'dhan-pnl-exit', title: 'Stop the whole day: P&L Exit', visual: <A.PnlExit />, points: [
+      ['One limit for all trades', 'When your total profit or loss hits the limit, Dhan closes your open trades at market price.'],
+      ['What it skips', 'It does not close Delivery or MTF positions, and it lasts only for that day.'],
+      ['The real result can differ', 'Market orders can fill a little past your limit when prices move fast.'],
+      ['Kill Switch', 'It blocks new orders so you can walk away. Find it in your profile, under Trader\'s Controls.']] },
+    { slug: 'dhan-put', title: 'Buy a put on Dhan', visual: <A.PutWalk />, points: [
+      ['Read the options section first', 'You can lose the full amount you pay, often within hours.'],
+      ['A separate permission', 'Futures and options must be switched on in your account, and Dhan can ask for income proof.'],
+      ['Example prices', 'The numbers here are made up. Real ones change every second.']] },
+    { slug: 'dhan-charges', title: 'Dhan charges and closing times', visual: <A.Costs />, points: [
+      ['Taxes are extra', 'Transaction tax, exchange fees, stamp duty and GST are added to brokerage.'],
+      ['Same as this simulator', 'Practice trades here use the intraday rate of 0.03% or ₹20, whichever is lower.'],
+      ['Check before you trade', 'Checked on 25 December 2026. See dhan.co/pricing for current rates.']] },
+  ] },
   { id: 'charts', title: 'Chart types', about: 'Candles, bars, lines, Heikin Ashi and more', lessons: [
     { slug: 'chart-types', title: 'Ten ways to see the same price', wide: true, visual: <D.Gallery />, points: [] },
     { slug: 'candles', title: 'Candles', visual: <P.Anatomy />, points: [
@@ -86,10 +133,45 @@ export const MODULES: Module[] = [
       ['The three-line rule', 'The color flips only when the price passes the last three blocks.'],
       ['Good and bad', 'It filters out small moves, but it tells you about a turn late.']] },
   ] },
+  { id: 'candle-by-candle', title: 'Candle by candle', about: 'How candles form, change and connect', lessons: [
+    { slug: 'candle-forms', title: 'How one candle is born', visual: <N.Forming />, points: [
+      ['It keeps changing', 'Until its time is up, a candle can grow, shrink or even switch color.'],
+      ['Four prices are saved', 'The first trade is the open and the last is the close. The furthest points become the wicks.'],
+      ['Wait for the close', 'A pattern is only real once the candle has finished.']] },
+    { slug: 'why-candles-change', title: 'Why the price moves', visual: <N.Pressure />, points: [
+      ['Every trade has both sides', 'For each buyer there is a seller. What matters is which side is in more of a hurry.'],
+      ['Eager buyers', 'They pay the higher asking price, so the price steps up.'],
+      ['Eager sellers', 'They accept the lower offered price, so the price steps down.']] },
+    { slug: 'timeframes', title: '1, 5, 10 and 15 minutes', visual: <N.Timeframes />, tryIt: true, points: [
+      ['Same prices, different grouping', 'Five 1-minute candles join to make one 5-minute candle.'],
+      ['Small candles', '1 minute shows detail but gives many false signals.'],
+      ['Good for beginners', 'Find the trend on 15 minutes, then plan your entry on 5 minutes.']] },
+    { slug: 'do-candles-depend', title: 'Are candles linked?', visual: <N.Depends />, points: [
+      ['Linked by price', 'During the day, a candle usually opens very close to where the last one closed.'],
+      ['Not linked by color', 'The bars show real results. If they stay near 50%, the last color tells you very little about the next one.'],
+      ['So why read candles?', 'They show where buyers and sellers acted, which helps you place a stop loss. They do not promise what comes next.']] },
+    { slug: 'gaps', title: 'Gaps between days', visual: <M.Gap />, points: [
+      ['Overnight, the link breaks', 'News arrives while the market is closed, so today can open far from yesterday\'s close.'],
+      ['Gaps often get tested', 'The price may come back to fill the gap, but there is no rule that it must.'],
+      ['Let it settle', 'Watch the first 15 minutes before you trade a gap.']] },
+    { slug: 'two-candles', title: 'Comparing two candles', wide: true, visual: <N.Pairs />, points: [] },
+    { slug: 'momentum', title: 'Strong moves and tired moves', visual: <M.Momentum />, points: [
+      ['Look at the bodies', 'Growing bodies mean one side is getting stronger.'],
+      ['Look at the wicks', 'Longer wicks against the move mean the other side is waking up.'],
+      ['What to do', 'When candles shrink, tighten your stop loss instead of adding more.']] },
+    { slug: 'volume-proof', title: 'Volume is the proof', visual: <M.VolumeProof />, tryIt: true, points: [
+      ['Same candle, different meaning', 'Both big candles look equal. Only one had many traders behind it.'],
+      ['Compare with recent bars', 'High means clearly above the last 10 to 20 volume bars.'],
+      ['Mornings are always busy', 'The first and last half hour have high volume, so compare with the same time on other days.']] },
+    { slug: 'candle-story', title: 'Read a move step by step', wide: true, visual: <N.Story />, points: [] },
+    { slug: 'guess-next', title: 'Guess the next candle', wide: true, visual: <N.GuessNext />, points: [] },
+  ] },
   { id: 'reading', title: 'Reading the market', about: 'Patterns, trends, levels and averages', lessons: [
     { slug: 'patterns-up', title: 'Patterns: price may rise', wide: true, visual: <D.PatternSet ids={['hammer', 'bull', 'morning']} />, points: [] },
     { slug: 'patterns-down', title: 'Patterns: price may fall', wide: true, visual: <D.PatternSet ids={['star', 'bear', 'evening']} />, points: [] },
     { slug: 'patterns-wait', title: 'Patterns: better to wait', wide: true, visual: <D.PatternSet ids={['doji', 'inside', 'strong']} />, points: [] },
+    { slug: 'more-patterns-up', title: 'More patterns: may rise', wide: true, visual: <D.PatternSet ids={['piercing', 'soldiers', 'inverted']} />, points: [] },
+    { slug: 'more-patterns-down', title: 'More patterns: may fall', wide: true, visual: <D.PatternSet ids={['cloud', 'crows', 'hanging']} />, points: [] },
     { slug: 'trend', title: 'Trend', visual: <P.Trends />, points: [
       ['Up', 'Each high and each low is higher than the last one.'],
       ['Down', 'Each high and each low is lower.'],
@@ -121,6 +203,95 @@ export const MODULES: Module[] = [
       ['What a SIP is', 'A fixed amount goes into a fund each month, automatically.'],
       ['Why it helps', 'You buy more units when prices are low and fewer when they are high.'],
       ['Returns are not promised', 'Try a negative return too. Share funds can stay down for years.']] },
+  ] },
+  { id: 'companies', title: 'Companies, news and tax', about: 'What to check before you invest', lessons: [
+    { slug: 'healthy-company', title: 'Checking a company', visual: <M.Checks />, points: [
+      ['Where to look', 'Broker apps and the NSE website show several years of sales, profit and debt.'],
+      ['Look at years, not weeks', 'One good quarter can be luck. Five good years rarely are.'],
+      ['Banks are different', 'Borrowing is their business, so check their bad loans instead of their debt.']] },
+    { slug: 'pe-ratio', title: 'Is the price fair?', visual: <M.PE />, points: [
+      ['What P/E means', 'How many rupees you pay for one rupee of yearly profit.'],
+      ['Compare like with like', 'Set a bank against other banks, not against an IT company.'],
+      ['Low is not always good', 'A cheap share can be cheap because profit is about to fall.']] },
+    { slug: 'news', title: 'What makes prices jump', visual: <M.News />, points: [
+      ['Company news', 'Results every three months, new orders, and changes in management.'],
+      ['Country news', 'RBI interest rates, the budget, elections and inflation.'],
+      ['World news', 'Oil prices, US markets and the rupee against the dollar.'],
+      ['Stay out at first', 'Prices jump both ways in the first minutes and can skip past your stop loss.']] },
+    { slug: 'taxes', title: 'Tax on your profit', visual: <M.Taxes />, points: [
+      ['Holding time decides', 'The longer you hold, the lower the rate on listed shares.'],
+      ['Report losses too', 'A loss reported on time can reduce tax on some later profits.'],
+      ['Rates change', 'These are for 2026-27, before cess. Ask a chartered accountant before you file.']] },
+  ] },
+  { id: 'options', title: 'Calls and puts', about: 'Buy call, buy put, sell put, and the risks', lessons: [
+    { slug: 'call-put', title: 'What are calls and puts?', visual: <O.CallPut />, points: [
+      ['A ticket with an end date', 'An option gives a right at a fixed price, called the strike, until its expiry date.'],
+      ['The premium', 'This is the price of the ticket. A buyer can lose all of it.'],
+      ['CE and PE', 'Apps write CE for a call and PE for a put.']] },
+    { slug: 'buy-call', title: 'Buy a call', visual: <O.Payoff kinds={['buy-call']} />, points: [
+      ['You expect a rise', 'You gain when the price goes well above the strike.'],
+      ['A small rise is not enough', 'You must first earn back the premium. Here Nifty has to pass 25,420.'],
+      ['Most you can lose', 'The premium you paid, plus charges.']] },
+    { slug: 'buy-put', title: 'Buy a put', visual: <O.Payoff kinds={['buy-put']} />, points: [
+      ['You expect a fall', 'You gain when the price goes well below the strike.'],
+      ['Break-even', 'Strike minus premium. Here Nifty has to end below 25,180.'],
+      ['Most you can lose', 'The premium you paid, plus charges.']] },
+    { slug: 'sell-put', title: 'Sell a put or a call', visual: <O.Payoff kinds={['sell-put', 'sell-call']} />, points: [
+      ['You take the other side', 'You receive the premium, and keep it only if the price does not move against you.'],
+      ['Small gain, huge risk', 'The most you can earn is the premium. The loss can be many times bigger.'],
+      ['Not for beginners', 'It also needs a large deposit, often more than ₹1 lakh for one Nifty lot.']] },
+    { slug: 'option-exit', title: 'How to enter and exit options', visual: <O.InOut />, points: [
+      ['Exiting a put is not "sell put"', 'If you bought a put, selling it closes your trade. Selling one you do not own opens a risky new trade.'],
+      ['No need to wait', 'You can exit at any time before expiry while there are buyers.'],
+      ['Match the details', 'Same strike, same expiry, same quantity. The Exit button does this for you.']] },
+    { slug: 'time-decay', title: 'Time works against buyers', visual: <O.Decay />, points: [
+      ['Value melts daily', 'Even if the price stands still, an option you bought loses value.'],
+      ['Fastest at the end', 'The last few days are the worst for buyers.'],
+      ['Right but still losing', 'If the move comes too slowly, you can guess the direction and still lose.']] },
+    { slug: 'option-cost', title: 'Can you start with ₹2,000?', visual: <O.LotCost />, points: [
+      ['You buy whole lots', 'One Nifty lot is 65 units, so the cost adds up quickly.'],
+      ['Cheap options are a trap', 'They are cheap because they rarely pay off.'],
+      ['The record', 'SEBI found that about 91% of individual traders in futures and options lost money in 2024-25.'],
+      ['Better first step', 'Learn with shares. Come back to options after months of steady practice.']] },
+  ] },
+  { id: 'rules', title: "Traders' rules", about: 'Money, mind and discipline', lessons: [
+    { slug: 'spare-money', title: 'Trade only with spare money', visual: <M.Buckets />, points: [
+      ['Scared money trades badly', 'If you need the money for rent, you will sell too early or hold on in hope.'],
+      ['Practise, then go small', 'Use dummy trades first, then the smallest amount you can.'],
+      ['Keep a cushion', 'Never use all your margin. Without spare cash, a normal dip can force you out.']] },
+    { slug: 'emotions', title: 'Know your emotions', visual: <M.Moods />, points: [
+      ['Hope is not a plan', 'If you are hoping for a turn, your reason for the trade is already gone.'],
+      ['Losses are a cost', 'A shop pays rent. A trader pays small losses. Neither means failure.'],
+      ['A simple test', 'If a trade keeps you awake at night, it is too big.']] },
+    { slug: 'plan-first', title: 'Decide before the market opens', visual: <M.Plan />, points: [
+      ['Think while it is calm', 'Decisions made in the middle of a fast move are usually poor ones.'],
+      ['Ignore the noise', 'You can always find someone who disagrees. Changing sides all day only adds charges.'],
+      ['Beware of crowds', 'When everyone has already bought, few buyers are left to push the price higher.']] },
+    { slug: 'stay-out', title: 'When not to trade', visual: <M.Wait />, points: [
+      ['Not sure? Stay out', 'You don\'t have to trade every day. Missing a trade costs nothing.'],
+      ['Follow a few shares', 'Knowing three shares well beats half-watching thirty.'],
+      ['Take breaks', 'A tired mind makes expensive mistakes. Take days off, even after a good run.']] },
+    { slug: 'range-breakouts', title: 'Day, week and month breakouts', visual: <M.Ranges />, tryIt: true, points: [
+      ['Mark the old range', 'Draw the high and low of the previous day, week or month.'],
+      ['Wait for the break', 'Above the high suggests strength. Below the low suggests weakness.'],
+      ['Longer counts more', 'A monthly break usually matters more than a daily one.'],
+      ['It can fail', 'Many breakouts fall straight back, so a stop loss is still needed.']] },
+    { slug: 'adding', title: 'Adding to a trade', visual: <M.Pyramid />, points: [
+      ['Enter in parts', 'Buy some first. Add only if the price proves you right.'],
+      ['Add less each time', 'Then a small dip can\'t wipe out the whole profit.'],
+      ['Never add to a loser', 'Buying more as it falls turns a small mistake into a big one.']] },
+    { slug: 'cut-and-run', title: 'Cut losses, let winners run', visual: <M.LongRun />, points: [
+      ['Few wins can be enough', 'Three wins in ten can still make money if the losses stay small.'],
+      ['Have a reason to sell a winner', 'Exit at your target or when the trend breaks, not because you feel nervous.'],
+      ['Put a time limit on losers', 'If a trade isn\'t working after a set time, get out.']] },
+    { slug: 'busy-shares', title: 'Pick busy shares', visual: <M.Liquid />, points: [
+      ['The hidden cost', 'You buy at the seller\'s price and sell at the buyer\'s price. That gap is a loss from the start.'],
+      ['Use limit orders', 'A market order takes any price. Keep it for when you must get out fast.'],
+      ['Nifty 50 shares help', 'They trade heavily, so the gap is usually tiny.']] },
+    { slug: 'strong-weak', title: 'Strong and weak in a group', visual: <M.Leaders />, points: [
+      ['Shares move in families', 'Banks often move together, and so do IT or metal companies.'],
+      ['Spot the leader', 'If you want to buy, the strongest in a rising group is often the better pick.'],
+      ['Spot the laggard', 'One that can\'t rise with its group is showing weakness.']] },
   ] },
   { id: 'risk', title: 'Protect your money', about: 'Trade size, charges, setups and your plan', lessons: [
     { slug: 'the-truth', title: 'The truth about "secrets"', visual: <P.Loss />, points: [
