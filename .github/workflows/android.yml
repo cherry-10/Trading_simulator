@@ -11,19 +11,26 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build
         run: bash android/build.sh ${{ github.run_number }}
       - name: Open it on a test phone, with and without internet
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"; LOG="$RUNNER_TEMP/phone.log"
+          why() { echo "::error title=$1::$(tail -n 25 "$LOG" | tr '\r\n' ' |' | cut -c1-3500)"; exit 1; }
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-34;google_apis;x86_64"
           "$SDK/sdkmanager" "$IMG" emulator platform-tools > /dev/null
           echo no | "$SDK/avdmanager" create avd -n phone -k "$IMG" -d pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect &
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > "$LOG" 2>&1 &
+          PHONE=$!
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; APP=io.github.cherry10.niftypractice
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15
+          for i in $(seq 1 80); do
+            kill -0 $PHONE 2>/dev/null || why "The test phone stopped"
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            [ "$i" = 80 ] && why "The test phone did not start in time"; sleep 3
+          done; sleep 15
           adb install android/out/nifty-practice.apk
           adb shell am start -W -n $APP/.MainActivity; sleep 40
           adb exec-out screencap -p > android/out/test-online.png
@@ -31,7 +38,7 @@ jobs:
           adb shell am start -W -n $APP/.MainActivity; sleep 20
           adb exec-out screencap -p > android/out/test-offline.png
           adb logcat -d | grep -E "FATAL|chromium.*CONSOLE" | tail -20 || true
-          adb shell pidof $APP
+          adb shell pidof $APP || { adb logcat -d -b crash > "$LOG"; why "The app closed"; }
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: >
