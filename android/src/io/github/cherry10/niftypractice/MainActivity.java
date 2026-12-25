@@ -1,8 +1,10 @@
 package io.github.cherry10.niftypractice;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -11,6 +13,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -38,6 +41,11 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (ActivityNotFoundException e) { /* no browser */ }
                 return true;
             }
+            // Android may stop the page to free memory. Start again instead of closing the app.
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                recreate();
+                return true;
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) v.loadDataWithBaseURL(null, OFFLINE, "text/html", "utf-8", null);
             }
@@ -60,7 +68,20 @@ public class MainActivity extends Activity {
         } else {
             root.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         }
+        askForUpdate();
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(HOME.toString());
+    }
+    /** Old versions of Android's built-in browser draw the app wrongly. */
+    private void askForUpdate() {
+        if (Build.VERSION.SDK_INT < 26) return;
+        PackageInfo p = WebView.getCurrentWebViewPackage();
+        if (p == null || p.versionName == null || !p.versionName.matches("\\d+\\..*")) return;
+        if (Integer.parseInt(p.versionName.substring(0, p.versionName.indexOf('.'))) >= 125) return;
+        new AlertDialog.Builder(this).setTitle("Update needed")
+            .setMessage("This phone has an old version of Android System WebView, so some screens will look wrong. Update it in the Play Store.")
+            .setPositiveButton("Update", (d, w) -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + p.packageName))); } catch (ActivityNotFoundException e) { /* no Play Store */ }
+            }).setNegativeButton("Later", null).show();
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }

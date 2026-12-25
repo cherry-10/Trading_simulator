@@ -108,4 +108,10 @@ function App() {
   );
 }
 createRoot(document.getElementById('root')!).render(<App />);
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { /* the app still works online */ });
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // On the first visit prices load before the offline helper is ready, so ask for them once more to save them.
+  if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => {
+    for (const e of performance.getEntriesByType('resource')) if (/range=(60|28)d/.test(e.name)) fetch(e.name).catch(() => {});
+  }, { once: true });
+  navigator.serviceWorker.register('/sw.js').catch(() => { /* the app still works online */ });
+}

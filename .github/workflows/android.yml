@@ -20,7 +20,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME"; LOG="$RUNNER_TEMP/phone.log"
           why() { echo "::error title=$1::$(tail -n 25 "$LOG" | tr '\r\n' ' |' | cut -c1-3500)"; exit 1; }
-          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-34;google_apis;x86_64"
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-36;google_apis;x86_64"
           "$SDK/sdkmanager" "$IMG" emulator platform-tools > /dev/null
           echo no | "$SDK/avdmanager" create avd -n phone -k "$IMG" -d pixel_6
           "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > "$LOG" 2>&1 &
@@ -31,14 +31,17 @@ jobs:
             [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
             [ "$i" = 80 ] && why "The test phone did not start in time"; sleep 3
           done; sleep 15
+          seen() { # the app must be the screen in front
+            adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q $APP && return
+            { adb shell dumpsys activity activities | grep ResumedActivity; adb logcat -d | grep -E "FATAL|AndroidRuntime|Render|$APP|cr_" | tail -n 22; } > "$LOG"; why "$1"
+          }
+          echo "::notice title=Browser part::$(adb shell dumpsys webviewupdate | grep -m1 'Current WebView')"
           adb install android/out/nifty-practice.apk
           adb shell am start -W -n $APP/.MainActivity; sleep 40
-          adb exec-out screencap -p > android/out/test-online.png
+          adb exec-out screencap -p > android/out/test-online.png; seen "Not on screen with internet"
           adb shell cmd connectivity airplane-mode enable; adb shell am force-stop $APP; sleep 4
           adb shell am start -W -n $APP/.MainActivity; sleep 20
-          adb exec-out screencap -p > android/out/test-offline.png
-          adb logcat -d | grep -E "FATAL|chromium.*CONSOLE" | tail -20 || true
-          adb shell pidof $APP || { adb logcat -d -b crash > "$LOG"; why "The app closed"; }
+          adb exec-out screencap -p > android/out/test-offline.png; seen "Not on screen without internet"
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: >
