@@ -13,7 +13,7 @@ function Walk({ steps }: { steps: Step[] }) {
   const [i, setI] = useState(0), s = steps[i];
   return (
     <VStack gap={3}>
-      <Pic label={`Step ${i + 1}: ${s.say}`} h={348}>
+      <Pic label={`Step ${i + 1}: ${s.say}`} h={348} crop={[62, 356]}>
         <Box x={115} y={4} w={250} h={340} r={22} /><rect x="215" y="12" width="50" height="5" rx="2.5" style={{ fill: C.line }} />
         <T x={240} y={44} a="middle" b>{s.title}</T><L d="M129 58H351" w={1} />
         {s.lines.map(([l, v, k], j) => {

@@ -10,6 +10,8 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { usePhone } from '../lib/usePhone';
 import { useSession, START, type Mode, type Trade } from '../lib/session';
 import { stats } from '../lib/engine.js';
 import { rs, signed, upDown, when } from '../lib/format';
@@ -40,7 +42,7 @@ function Equity({ trades }: { trades: Trade[] }) {
 }
 
 export function Journal() {
-  const s = useSession();
+  const s = useSession(), isPhone = usePhone();
   const [acct, setAcct] = useState<Mode>(s.mode);
   const [asking, setAsking] = useState(false);
   const trades = s.accounts[acct].trades, st = stats(trades, START);
@@ -53,16 +55,16 @@ export function Journal() {
     : st.avgWin < st.avgLoss ? ['warning', 'You are in profit, but your losses are bigger than your wins.']
     : ['success', 'You are in profit and your wins are bigger than your losses. Keep going and see if it lasts.'];
   return (
-    <VStack gap={6} padding={6} maxWidth={1120} width="100%" style={{ marginInline: 'auto' }}>
+    <VStack gap={isPhone ? 5 : 6} padding={isPhone ? 4 : 6} maxWidth={1120} width="100%" style={{ marginInline: 'auto' }}>
       <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
         <Heading level={1}>Journal</Heading>
-        <SegmentedControl label="Account" value={acct} onChange={v => setAcct(v as Mode)}>
+        <SegmentedControl layout={isPhone ? 'fill' : 'hug'} style={isPhone ? { width: '100%' } : undefined} label="Account" value={acct} onChange={v => setAcct(v as Mode)}>
           <SegmentedControlItem value="replay" label="Replay account" /><SegmentedControlItem value="live" label="Live account" />
         </SegmentedControl>
       </HStack>
       {!st.n ? <EmptyState title="No trades yet" description="Trades you close will appear here, with charges taken off." actions={<Button variant="primary" label="Go to Trade" href="/trade" />} /> : (
         <>
-          <Grid columns={{ minWidth: 130 }} gap={5}>
+          <Grid columns={{ minWidth: 130 }} gap={isPhone ? 4 : 5}>
             {figures.map(([k, v, n]) => (
               <VStack key={k}>
                 <Text type="supporting" color="secondary">{k}</Text>
@@ -72,7 +74,18 @@ export function Journal() {
           </Grid>
           <Equity trades={trades} />
           <Banner status={note[0] as any} title={note[1]} />
-          <Table<Row> data={trades.map((t, i) => ({ ...t, id: String(i) })).reverse()} columns={columns as any} idKey="id" density="compact" textOverflow="truncate" />
+          {isPhone ? (
+            <VStack gap={2}>
+              <Heading level={2}>Your trades</Heading>
+              <List hasDividers>
+                {trades.map((t, i) => (
+                  <ListItem key={i} label={`${t.side === 'buy' ? 'Bought' : 'Sold short'} ${t.qty} ${t.name}`}
+                    description={<>{rs(t.entry)} to {rs(t.exit)}<br />{when(t.time, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}. Closed by: {t.reason}</>}
+                    endContent={<VStack hAlign="end"><Text weight="semibold" color="inherit" hasTabularNumbers><span style={{ color: upDown(t.net) }}>{signed(t.net)}</span></Text><Text type="supporting" color="secondary" hasTabularNumbers>Charges {rs(t.fees)}</Text></VStack>} />
+                )).reverse()}
+              </List>
+            </VStack>
+          ) : <Table<Row> data={trades.map((t, i) => ({ ...t, id: String(i) })).reverse()} columns={columns as any} idKey="id" density="compact" textOverflow="truncate" />}
           <HStack><Button variant="ghost" label="Reset this account" onClick={() => setAsking(true)} /></HStack>
         </>
       )}

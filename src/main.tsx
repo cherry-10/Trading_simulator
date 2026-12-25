@@ -11,6 +11,7 @@ import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
 import { SideNav, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
+import { StackItem } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { Icon } from '@astryxdesign/core/Icon';
 import { IconButton } from '@astryxdesign/core/IconButton';
@@ -19,7 +20,11 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { MoonIcon, SunIcon } from '@heroicons/react/24/outline';
 import '@astryxdesign/theme-neutral/fonts.css';
 import './nifty.css';
+import './nifty-phone.css';
 import { niftyTheme } from './nifty.js';
+import { niftyPhoneTheme } from './nifty-phone.js';
+import { usePhone, useShort } from './lib/usePhone';
+import { BottomTabs } from './components/BottomTabs';
 import { useSession } from './lib/session';
 import { rs } from './lib/format';
 import { LESSONS, MODULES, readDone, saveDone } from './learn/lessons';
@@ -32,6 +37,7 @@ const AppLink = ({ href, ref, ...p }: any & { ref?: Ref<HTMLAnchorElement> }) =>
   href?.startsWith('/') ? <RouterLink to={href} ref={ref} {...p} /> : <a href={href} ref={ref} {...p} />;
 
 function Shell({ mode, setMode }: { mode: ColorMode; setMode: (m: ColorMode) => void }) {
+  const isPhone = usePhone(), isShort = useShort();
   const s = useSession(), toast = useToast(), { pathname } = useLocation();
   const [done, setDone] = useState(readDone);
   const markDone = (slug: string) => setDone(d => { const n = d.includes(slug) ? d : [...d, slug]; saveDone(n); return n; });
@@ -40,10 +46,10 @@ function Shell({ mode, setMode }: { mode: ColorMode; setMode: (m: ColorMode) => 
   // Stop the replay while another page is open, so candles don't pass unseen.
   useEffect(() => { if (pathname !== '/trade') s.pause(); }, [pathname]);
   return (
-    <AppShell contentPadding={0} height="fill"
+    <AppShell contentPadding={0} height="fill" mobileNav={isPhone && !here ? false : undefined} hiddenRegions={isShort && pathname === '/trade' ? ['topNav'] : undefined}
       topNav={
         <TopNav heading={<TopNavHeading heading="Nifty Practice" headingHref="/trade" logo={<img src="/icon.svg" alt="" width="24" height="24" />} />}
-          startContent={<>
+          startContent={isPhone ? undefined : <>
             <TopNavItem label="Trade" href="/trade" isSelected={pathname === '/trade'} />
             <TopNavItem label="Learn" href="/learn" isSelected={learning} />
             <TopNavItem label="Journal" href="/journal" isSelected={pathname === '/journal'} />
@@ -70,16 +76,22 @@ function Shell({ mode, setMode }: { mode: ColorMode; setMode: (m: ColorMode) => 
           </SideNavSection>
         </SideNav>
       ) : undefined}>
-      <Outlet context={{ done, markDone }} />
+      {isPhone ? (
+        <VStack height="100%">
+          <StackItem key={pathname} size="fill" style={{ minHeight: 0, overflowY: 'auto', overflowX: 'hidden' }}><Outlet context={{ done, markDone }} /></StackItem>
+          <BottomTabs />
+        </VStack>
+      ) : <Outlet context={{ done, markDone }} />}
     </AppShell>
   );
 }
 
 function App() {
+  const isPhone = usePhone();
   const [mode, setMode] = useState<ColorMode>(() => (localStorage.getItem('nifty-colors') as ColorMode) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   return (
-    <Theme theme={niftyTheme} mode={mode}>
-      <LayerProvider><LinkProvider component={AppLink}>
+    <Theme theme={isPhone ? niftyPhoneTheme : niftyTheme} mode={mode}>
+      <LayerProvider toast={{ position: isPhone ? 'topEnd' : 'bottomEnd' }}><LinkProvider component={AppLink}>
         <BrowserRouter>
           <Routes>
             <Route element={<Shell mode={mode} setMode={m => { localStorage.setItem('nifty-colors', m); setMode(m); }} />}>

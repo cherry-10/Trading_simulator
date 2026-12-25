@@ -50,7 +50,9 @@ See your win rate, average win and loss, charges, and biggest drop. These five s
 
 ## On your phone
 
-![Trade, candle lesson and Dhan lesson on a phone](docs/phone.png)
+The chart, Buy and Sell fit on one screen. Stocks, orders, days and chart settings open from the bottom.
+
+![Trade, an open trade, Learn and a Dhan lesson on a phone](docs/phone.png)
 
 ## Run it
 
@@ -76,7 +78,7 @@ flowchart LR
   S --> B[(Your browser<br/>saves your trades)]
 ```
 
-The colors and fonts are in `src/theme.ts`. After changing it, run `npx astryx theme build src/theme.ts`.
+Colors are in `src/tokens.ts`. After changing them, run `npx astryx theme build src/theme.ts` and `npx astryx theme build src/theme.phone.ts`.
 
 ## Good to know
 

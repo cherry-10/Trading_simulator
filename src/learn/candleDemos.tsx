@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
+import { SideBySide } from './SideBySide';
+import { usePhone } from '../lib/usePhone';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Text } from '@astryxdesign/core/Text';
 import { Heading } from '@astryxdesign/core/Heading';
@@ -101,7 +103,7 @@ export function Depends() {
   );
 }
 
-const Pair = ({ ks }: { ks: K[] }) => <Pic label="Two candles" w={160} h={130}><Candles ks={ks} x0={50} gap={56} w={30} top={5} h={120} /></Pic>;
+const Pair = ({ ks }: { ks: K[] }) => <Pic label="Two candles" w={160} h={130} crop={[20, 118]}><Candles ks={ks} x0={50} gap={56} w={30} top={5} h={120} /></Pic>;
 const PAIRS: [string, K[], string][] = [
   ['Higher high, higher low', [[25, 55, 15, 45], [47, 85, 38, 76]], 'Buyers pushed further and gave back less. The rise is healthy.'],
   ['Lower high, lower low', [[76, 86, 45, 54], [52, 62, 12, 22]], 'Sellers pushed further. The fall is healthy.'],
@@ -111,8 +113,8 @@ const PAIRS: [string, K[], string][] = [
   ['Same low twice', [[72, 80, 18, 26], [28, 62, 18, 56]], 'Sellers failed at the same price again. Watch for a rise.'],
 ];
 export const Pairs = () => (
-  <Grid columns={{ minWidth: 220, max: 3 }} gap={5}>
-    {PAIRS.map(([n, ks, t]) => <VStack key={n} gap={1}><VStack maxWidth={190} width="100%"><Pair ks={ks} /></VStack><Heading level={2}>{n}</Heading><Text>{t}</Text></VStack>)}
+  <Grid columns={usePhone() ? 1 : { minWidth: 220, max: 3 }} gap={usePhone() ? 3 : 5}>
+    {PAIRS.map(([n, ks, t]) => <SideBySide key={n} picture={<VStack maxWidth={190} width="100%"><Pair ks={ks} /></VStack>}><Heading level={2}>{n}</Heading><Text>{t}</Text></SideBySide>)}
   </Grid>
 );
 

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
+import { SideBySide } from './SideBySide';
+import { usePhone } from '../lib/usePhone';
 import { Grid } from '@astryxdesign/core/Grid';
 import { Text } from '@astryxdesign/core/Text';
 import { Heading } from '@astryxdesign/core/Heading';
@@ -45,7 +47,7 @@ export function TypeDemo({ type, show = 45, indicators }: { type: ChartType; sho
 export function Gallery() {
   const to: Record<string, string> = { hollow: 'candles', step: 'step-area', area: 'step-area', volume: 'volume-candles', markers: 'line-markers', heikin: 'heikin-ashi', linebreak: 'line-break' };
   return (
-    <Grid columns={{ minWidth: 190 }} gap={3}>
+    <Grid columns={{ minWidth: usePhone() ? 150 : 190 }} gap={3}>
       {CHART_TYPES.map(t => (
         <ClickableCard key={t.value} label={`${t.label} lesson`} href={`/learn/${to[t.value] ?? t.value}`} padding={3}>
           <VStack gap={2}>
@@ -117,11 +119,11 @@ export const PATTERNS: { id: string; name: string; ks: K[]; means: string; act: 
   { id: 'crows', name: 'Three black crows', ks: [[86, 90, 62, 66], [72, 74, 38, 42], [50, 52, 12, 16]], means: 'Three solid red candles, each closing lower than the last.', act: "Don't try to catch the bottom." },
   { id: 'hanging', name: 'Hanging man', ks: [[20, 44, 16, 40], [40, 66, 36, 62], [76, 80, 36, 70]], means: 'It looks like a hammer, but appears after a rise. Sellers are showing up.', act: 'Only matters if the next candle closes lower.' },
 ];
-const PatternPic = ({ ks, name }: { ks: K[]; name: string }) => <Pic label={`${name} candles`} w={200} h={170}><Candles ks={ks} x0={50} gap={50} w={28} top={10} h={150} /></Pic>;
+const PatternPic = ({ ks, name }: { ks: K[]; name: string }) => <Pic label={`${name} candles`} w={200} h={170} crop={[25, 150]}><Candles ks={ks} x0={50} gap={50} w={28} top={10} h={150} /></Pic>;
 export const PatternSet = ({ ids }: { ids: string[] }) => (
-  <Grid columns={{ minWidth: 220, max: 3 }} gap={6}>
+  <Grid columns={usePhone() ? 1 : { minWidth: 220, max: 3 }} gap={usePhone() ? 4 : 6}>
     {PATTERNS.filter(p => ids.includes(p.id)).map(p => (
-      <VStack key={p.id} gap={2}><PatternPic {...p} /><Heading level={2}>{p.name}</Heading><Text>{p.means}</Text><Text color="secondary">{p.act}</Text></VStack>
+      <SideBySide key={p.id} picture={<PatternPic {...p} />}><Heading level={2}>{p.name}</Heading><Text>{p.means}</Text><Text color="secondary">{p.act}</Text></SideBySide>
     ))}
   </Grid>
 );

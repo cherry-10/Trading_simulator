@@ -15,9 +15,9 @@ import { rs, signed, upDown } from '../lib/format';
 
 const Row = ({ k, v }: { k: string; v: string }) => <MetadataListItem label={k}><Text hasTabularNumbers>{v}</Text></MetadataListItem>;
 
-export function OrderPanel() {
+export function OrderPanel({ startSide = 'buy', onDone }: { startSide?: Side; onDone?: () => void }) {
   const s = useSession();
-  const [side, setSide] = useState<Side>('buy');
+  const [side, setSide] = useState<Side>(startSide);
   const [qty, setQty] = useState(1);
   const [lev, setLev] = useState('1');
   const [stop, setStop] = useState<number | null>(null);
@@ -39,7 +39,7 @@ export function OrderPanel() {
         <Row k="Stop loss" v={p.stop ? rs(p.stop) : 'Not set'} /><Row k="Target" v={p.target ? rs(p.target) : 'Not set'} />
         <Row k="Charges" v={rs(open.fees)} />
       </MetadataList>
-      <Button variant="primary" size="lg" width="100%" label="Exit trade" onClick={() => s.exit()} />
+      <Button variant="primary" size="lg" width="100%" label="Exit trade" onClick={() => { s.exit(); onDone?.(); }} />
     </VStack>
   );
   if (s.sym.index) return (
@@ -79,7 +79,7 @@ export function OrderPanel() {
       {error && <Banner status="error" title={error} />}
       <Button variant="primary" size="lg" width="100%" isDisabled={!!blocked}
         label={blocked ?? (side === 'buy' ? `Buy ${s.sym.t}` : `Sell ${s.sym.t} short`)}
-        onClick={() => setError(s.order({ side, qty, stop, target, lev: +lev }) ?? '')} />
+        onClick={() => { const e = s.order({ side, qty, stop, target, lev: +lev }); setError(e ?? ''); if (!e) onDone?.(); }} />
     </VStack>
   );
 }

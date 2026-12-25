@@ -1,16 +1,21 @@
 // Small SVG kit for lesson pictures. Colors come from the theme, so they work in dark mode.
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import { usePhone } from '../lib/usePhone';
+
+// On a phone the whole picture shrinks, so small text gets a higher minimum size.
+const MinText = createContext(0);
 export const C = {
   ink: 'var(--color-text-primary)', mute: 'var(--color-text-secondary)', line: 'var(--color-border-emphasized)',
   up: 'var(--color-data-categorical-green)', down: 'var(--color-data-categorical-red)', accent: 'var(--color-accent)',
   soft: 'var(--color-accent-muted)', card: 'var(--color-background-card)', on: 'var(--color-on-accent)',
   orange: 'var(--color-data-categorical-orange)', purple: 'var(--color-data-categorical-purple)',
 };
-export const Pic = ({ label, children, h = 320, w = 480 }: { label: string; children: ReactNode; h?: number; w?: number }) => (
-  <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={label} style={{ display: 'block', fontFamily: 'inherit' }}>{children}</svg>
-);
+export const Pic = ({ label, children, h = 320, w = 480, crop }: { label: string; children: ReactNode; h?: number; w?: number; /** Left edge and width to show on a phone, when the sides are empty. */ crop?: [number, number] }) => {
+  const isPhone = usePhone(), [x, vw] = (isPhone && crop) || [0, w];
+  return <MinText.Provider value={isPhone && !crop ? 16 : 0}><svg viewBox={`${x} 0 ${vw} ${h}`} width="100%" role="img" aria-label={label} style={{ display: 'block', fontFamily: 'inherit' }}>{children}</svg></MinText.Provider>;
+};
 export const T = ({ x, y, children, c = C.ink, s = 16, a = 'start', b }: { x: number; y: number; children: ReactNode; c?: string; s?: number; a?: 'start' | 'middle' | 'end'; b?: boolean }) => (
-  <text x={x} y={y} fontSize={s} textAnchor={a} fontWeight={b ? 600 : 400} style={{ fill: c }}>{children}</text>
+  <text x={x} y={y} fontSize={Math.max(s, useContext(MinText))} textAnchor={a} fontWeight={b ? 600 : 400} style={{ fill: c }}>{children}</text>
 );
 export const L = ({ d, c = C.line, w = 2, dash }: { d: string; c?: string; w?: number; dash?: boolean }) => (
   <path d={d} fill="none" strokeWidth={w} strokeDasharray={dash ? '5 5' : undefined} strokeLinejoin="round" strokeLinecap="round" style={{ stroke: c }} />

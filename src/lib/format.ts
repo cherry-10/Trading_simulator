@@ -1,5 +1,5 @@
 export const rs = (n: number, d = 2) =>
-  (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const signed = (n: number, d = 2) => (n > 0 ? '+' : '') + rs(n, d);
 export const when = (t: number, o: Intl.DateTimeFormatOptions) =>
   new Date(t * 1000).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', ...o });

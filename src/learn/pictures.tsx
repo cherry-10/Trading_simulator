@@ -102,7 +102,7 @@ const pull: K[] = [[14, 28, 10, 26], [26, 42, 22, 40], [40, 56, 36, 54], [54, 58
 export const Pullback = () => (
   <Pic label="Price rises, dips to the average line, then rises again">
     <L d="M20 250C120 210 180 180 240 168S400 110 460 80" c={C.orange} w={3} /><Candles ks={pull} x0={46} gap={52} w={28} />
-    <T x={462} y={118} a="end" s={14}>EMA 21</T><T x={262} y={236} a="middle">Dip</T><L d="M258 216V192" /><T x={300} y={78} a="end" b>Buy when it turns green</T><L d="M304 82V116" />
+    <T x={462} y={144} a="end" s={14}>EMA 21</T><T x={262} y={236} a="middle">Dip</T><L d="M258 216V192" /><T x={300} y={78} a="end" b>Buy when it turns green</T><L d="M304 82V116" />
   </Pic>
 );
 export const Roadmap = () => (

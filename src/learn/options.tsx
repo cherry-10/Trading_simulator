@@ -21,7 +21,7 @@ export function Payoff({ kinds }: { kinds: Kind[] }) {
   return (
     <VStack gap={4}>
       {kinds.length > 1 && <SegmentedControl label="Trade" layout="fill" value={k} onChange={v => setK(v as Kind)}>{kinds.map(v => <SegmentedControlItem key={v} value={v} label={name[v]} />)}</SegmentedControl>}
-      <Pic label={`${name[k]}: result ${rs(r, 0)} if Nifty ends at ${at}`} h={265}>
+      <Pic label={`${name[k]}: result ${rs(r, 0)} if Nifty ends at ${at}`} h={272}>
         <L d="M20 130H460" /><L d={`M${x(STRIKE)} 14V246`} dash /><T x={x(STRIKE)} y={262} a="middle" s={13} c={C.mute}>Strike 25,300</T>
         <T x={22} y={120} s={13} c={C.mute}>Profit</T><T x={22} y={176} s={13} c={C.mute}>Loss</T>
         <L d={`M${pts.map(v => `${x(v)} ${y(result(k, v))}`).join('L')}`} c={C.accent} w={3.5} /><Dot x={x(at)} y={y(r)} c={r >= 0 ? C.up : C.down} />
@@ -41,7 +41,7 @@ export const CallPut = () => (
   </Pic>
 );
 export const InOut = () => (
-  <Pic label="Enter with a buy and exit with a sell of the same option" h={330}>
+  <Pic label="Enter with a buy and exit with a sell of the same option" h={338}>
     {([['Expect a fall', 'Buy put', 'Sell the same put', C.accent], ['Expect a rise', 'Buy call', 'Sell the same call', C.accent], ['Expert only', 'Sell put', 'Buy it back', C.down]] as const).map(([h, a, b, c], i) => (
       <g key={h}><T x={14} y={26 + i * 108} s={14} c={C.mute}>{h}</T><rect x="14" y={36 + i * 108} width="180" height="50" rx="8" style={{ fill: c }} /><T x={104} y={67 + i * 108} a="middle" b c={C.on}>{a}</T><L d={`M206 ${61 + i * 108}h58m-10 -8l10 8l-10 8`} c={C.line} w={3} /><Box x={276} y={36 + i * 108} w={190} h={50} /><T x={371} y={67 + i * 108} a="middle" b>{b}</T></g>))}
     <T x={104} y={328} a="middle" s={13} c={C.mute}>Enter</T><T x={371} y={328} a="middle" s={13} c={C.mute}>Exit</T>
