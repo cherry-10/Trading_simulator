@@ -10,7 +10,7 @@ Learn how the Indian stock market works, and practise intraday trading on real N
 
 ```mermaid
 flowchart LR
-  A[Learn<br/>79 short pages] --> B[Pick a past day]
+  A[Learn<br/>81 short pages] --> B[Pick a past day]
   B --> C[Buy or sell short<br/>with dummy money]
   C --> D[Set stop loss<br/>and target]
   D --> E[Play the candles]
@@ -54,7 +54,7 @@ The chart, Buy and Sell fit on one screen. Stocks, orders, days and chart settin
 
 ![Trade, an open trade, Learn and a Dhan lesson on a phone](docs/phone.png)
 
-Once the app is online, you can install it. On Android, open it in Chrome and choose **Install app** or **Add to Home screen** from the menu. On iPhone, open it in Safari, tap Share, then **Add to Home Screen**.
+You can install it as an app. On Android, open it in Chrome and choose **Install app** or **Add to Home screen** from the menu. Android users can also download the app file from [Releases](https://github.com/cherry-10/Trading_simulator/releases/latest). On iPhone, open it in Safari, tap Share, then **Add to Home Screen**.
 
 ## Run it
 
@@ -86,7 +86,8 @@ Colors are in `src/tokens.ts`. After changing them, run `npx astryx theme build 
 
 - This is for learning only and is not investment advice. Most intraday traders lose money.
 - Prices come from an unofficial Yahoo Finance feed and can be delayed or wrong.
-- Your trades are saved only in your browser.
+- Live prices need internet. Lessons work offline after the first visit, and so does replay for stocks you have already opened.
+- Your trades are saved only on your device.
 - This project is not connected to Dhan. The Dhan pages use simplified drawings, not real screenshots.
 - The "Traders' rules" lessons cover ideas from *Trading Rules* by DigitalGigz, explained in our own words.
 - Built with [Astryx](https://github.com/meta/astryx) and [TradingView Lightweight Charts](https://www.tradingview.com/).

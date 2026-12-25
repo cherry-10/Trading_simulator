@@ -1,0 +1,40 @@
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: bash android/build.sh ${{ github.run_number }}
+      - name: Open it on a test phone, with and without internet
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-34;google_apis;x86_64"
+          "$SDK/sdkmanager" "$IMG" emulator platform-tools > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n phone -k "$IMG" -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect &
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"; APP=io.github.cherry10.niftypractice
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15
+          adb install android/out/nifty-practice.apk
+          adb shell am start -W -n $APP/.MainActivity; sleep 40
+          adb exec-out screencap -p > android/out/test-online.png
+          adb shell cmd connectivity airplane-mode enable; adb shell am force-stop $APP; sleep 4
+          adb shell am start -W -n $APP/.MainActivity; sleep 20
+          adb exec-out screencap -p > android/out/test-offline.png
+          adb logcat -d | grep -E "FATAL|chromium.*CONSOLE" | tail -20 || true
+          adb shell pidof $APP
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: >
+          gh release create "v1.${{ github.run_number }}" android/out/nifty-practice.apk android/out/test-online.png android/out/test-offline.png
+          --title "Nifty Practice for Android 1.${{ github.run_number }}"
+          --notes "Download nifty-practice.apk on your Android phone and open it to install. The two pictures show the app on a test phone, with and without internet."
